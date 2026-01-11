@@ -514,12 +514,9 @@ If you encounter issues or have questions:
 
 ## 🎯 Roadmap
 
-- [ ] Additional bond filters (rating, liquidity)
-- [ ] Multiple currencies support
-- [ ] Portfolio recommendations
-- [ ] Historical yield tracking
-- [ ] Web dashboard
-- [ ] Notifications on new bonds
+- [ ] Custom search criteria per user
+- [ ] Accurate credit ratings from Moscow Exchange
+- [ ] Adaptive yield criteria relative to key rate
 
 ---
 
