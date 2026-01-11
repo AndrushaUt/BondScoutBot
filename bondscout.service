@@ -1,0 +1,35 @@
+[Unit]
+Description=BondScout - Telegram Bot for Bond Search
+After=network.target
+
+[Service]
+Type=simple
+User=your_username
+WorkingDirectory=/path/to/bonds
+Environment="PATH=/path/to/bonds/venv/bin:/usr/bin"
+
+# Load environment variables from .env file
+EnvironmentFile=/path/to/bonds/.env
+
+# Start command
+ExecStart=/path/to/bonds/venv/bin/python /path/to/bonds/run.py
+
+# Automatic restart on crash
+Restart=always
+RestartSec=10
+
+# Restart limits (protection from infinite loop)
+StartLimitInterval=200
+StartLimitBurst=5
+
+# Logging
+StandardOutput=append:/var/log/bondscout/bot.log
+StandardError=append:/var/log/bondscout/error.log
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+

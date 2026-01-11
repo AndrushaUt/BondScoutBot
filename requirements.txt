@@ -1,0 +1,23 @@
+# Зависимости для Tinkoff Invest API
+cachetools>=5.2.0,<6.0.0
+protobuf>=4.25.1,<5.0.0
+deprecation>=2.1.0
+
+# Telegram Bot (aiogram)
+aiogram>=3.3.0
+
+# Утилиты для работы с датами
+python-dateutil>=2.8.0
+
+# gRPC (зависимость для Tinkoff API)
+grpcio>=1.50.0
+
+# Шифрование токенов
+cryptography>=41.0.0
+
+# Загрузка конфигурации из .env файла
+python-dotenv>=1.0.0
+
+# Работа с Excel файлами
+openpyxl>=3.1.0
+
