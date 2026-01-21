@@ -87,6 +87,11 @@ EnvironmentFile=$SCRIPT_DIR/.env
 # Start command
 ExecStart=$PYTHON_PATH $SCRIPT_DIR/run.py
 
+# Graceful shutdown settings
+TimeoutStopSec=35
+KillMode=mixed
+KillSignal=SIGTERM
+
 # Automatic restart on crash
 Restart=always
 RestartSec=10

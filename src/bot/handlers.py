@@ -3,6 +3,7 @@ import asyncio
 import os
 import time
 import tempfile
+import threading
 from datetime import datetime
 
 from aiogram import Dispatcher
@@ -237,9 +238,13 @@ def register_handlers(dp: Dispatcher) -> None:
                 except Exception as e:
                     logger.error(f"Error updating progress: {e}")
         
+        # Create stop event for graceful interruption
+        stop_event = threading.Event()
+        
         try:
             loop = asyncio.get_running_loop()
-            bonds = await loop.run_in_executor(None, find_bonds, user_token, progress_callback)
+            find_task = loop.run_in_executor(None, find_bonds, user_token, progress_callback, stop_event)
+            bonds = await find_task
             
             try:
                 await status_message.delete()
@@ -271,6 +276,17 @@ def register_handlers(dp: Dispatcher) -> None:
             except Exception as e:
                 logger.error(f"Excel error: {e}")
                 await message.answer("Failed to create Excel file")
+        
+        except asyncio.CancelledError:
+            logger.info(f"Bond search cancelled for user {user_id}")
+            stop_event.set()
+            try:
+                await status_message.edit_text("Search cancelled (bot restarting)")
+            except Exception:
+                pass
+
+            await asyncio.sleep(1)
+            raise
                 
         except Exception as e:
             logger.error(f"Bond search failed for user {user_id}: {e}")

@@ -3,6 +3,7 @@ import calendar
 import time
 import logging
 import os
+import threading
 from typing import Callable
 from dateutil.relativedelta import relativedelta
 from tinkoff.invest import Client, InstrumentStatus
@@ -73,7 +74,11 @@ def check_yield_threshold(months_to_maturity: float, annual_yield_pct: float) ->
     
     return min_yield <= annual_yield_pct
 
-def find_bonds(token: str, progress_callback: Callable[[int, int, int, bool], None] | None = None) -> list[Bond]:
+def find_bonds(
+    token: str, 
+    progress_callback: Callable[[int, int, int, bool], None] | None = None,
+    stop_event: threading.Event | None = None
+) -> list[Bond]:
     """Search bonds via Tinkoff Invest API using specified criteria.
     
     Filters bonds by maturity (1-2 years), currency (RUB), fixed coupon,
@@ -82,6 +87,7 @@ def find_bonds(token: str, progress_callback: Callable[[int, int, int, bool], No
     Args:
         token: Tinkoff Invest API token
         progress_callback: Optional callback(processed, found, total, waiting) for progress updates
+        stop_event: Optional threading.Event to stop search gracefully
     
     Returns:
         List of Bond objects sorted by yield descending
@@ -98,6 +104,9 @@ def find_bonds(token: str, progress_callback: Callable[[int, int, int, bool], No
         total_bonds = len(bonds.instruments)
         
         for bond in bonds.instruments:
+            if stop_event and stop_event.is_set():
+                logger.info("Bond search interrupted by stop signal")
+                break
             if bond.maturity_date:
                 maturity_date = bond.maturity_date.replace(tzinfo=None)
                 if min_maturity <= maturity_date <= max_maturity:
@@ -212,7 +221,12 @@ def find_bonds(token: str, progress_callback: Callable[[int, int, int, bool], No
                             if progress_callback:
                                 progress_callback(processed_count, len(found_bonds), total_bonds, True)
                             
-                            time.sleep(60)
+                            if stop_event:
+                                if stop_event.wait(60):
+                                    logger.info("Search interrupted during rate limit wait")
+                                    break
+                            else:
+                                time.sleep(60)
                         else:
                             logger.error(f"API error processing bond {bond.name}: {e}")
                     except Exception as e:

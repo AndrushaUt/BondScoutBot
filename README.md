@@ -361,20 +361,42 @@ sudo systemctl stop bondscout
 
 ### Updating
 
-```bash
-# 1. Stop service
-sudo systemctl stop bondscout
+**Recommended (safest way):**
 
-# 2. Update code
+```bash
+# Use automated update script
+chmod +x update_bot.sh
+./update_bot.sh
+```
+
+This script will:
+- Show current bot activity
+- Ask for confirmation
+- Update dependencies
+- Perform graceful restart (35s timeout for active operations)
+- Verify successful restart
+
+**Manual update:**
+
+```bash
+# 1. Update code
 git pull  # or upload new files
 
-# 3. Update dependencies
+# 2. Update dependencies (if needed)
 source venv/bin/activate
 pip install -r requirements.txt
 
-# 4. Restart service
-sudo systemctl start bondscout
+# 3. Graceful restart
+sudo systemctl restart bondscout
+
+# 4. Check status
+sudo systemctl status bondscout
 ```
+
+**⚠️ Important:** 
+- `restart` performs graceful shutdown (waits up to 35 seconds for active `/find` operations)
+- Active users won't lose their progress if operation completes within timeout
+- Bot sends SIGTERM → waits for cleanup → SIGKILL only after timeout
 
 ---
 
@@ -517,6 +539,8 @@ If you encounter issues or have questions:
 - [ ] Custom search criteria per user
 - [ ] Accurate credit ratings from Moscow Exchange
 - [ ] Adaptive yield criteria relative to key rate
+- [x] Graceful shutdown for safe updates
+- [x] Automated update script
 
 ---
 
